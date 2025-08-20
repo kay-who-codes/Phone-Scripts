@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1e1e2e" />
+  <title>☎️ Phone Scripts</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 100%);
+      color: #e2e8f0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+    .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+    .header { text-align: center; margin-bottom: 3rem; animation: fadeInDown 0.8s ease-out; }
+    .header h1 {
+      font-size: 3rem;
+      font-weight: 700;
+      background: linear-gradient(45deg, #60a5fa 0%, #a78bfa 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 0.5rem;
+      letter-spacing: -0.02em;
+    }
+    .header p { 
+      font-size: 1.2rem; 
+      color: #94a3b8; 
+      font-weight: 400;
+    }
+    .scripts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+      margin-bottom: 2rem;
+    }
+    .script-card {
+      background: rgba(30, 41, 59, 0.8);
+      backdrop-filter: blur(16px);
+      border-radius: 16px;
+      padding: 2rem;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      animation: fadeInUp 0.6s ease-out;
+      position: relative;
+      overflow: hidden;
+    }
+    .script-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(148, 163, 184, 0.1), transparent);
+      transition: left 0.5s;
+    }
+    .script-card:hover::before { left: 100%; }
+    .script-card:hover {
+      transform: translateY(-8px) scale(1.01);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+      border-color: rgba(96, 165, 250, 0.5);
+      background: rgba(30, 41, 59, 0.9);
+    }
+    .script-card h3 { 
+      font-size: 1.5rem; 
+      font-weight: 600;
+      margin-bottom: 1rem; 
+      color: #f1f5f9; 
+      line-height: 1.3;
+    }
+    .script-card p { 
+      color: #cbd5e1; 
+      line-height: 1.7; 
+      margin-bottom: 1rem; 
+      font-size: 0.95rem;
+    }
+    .script-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      color: #94a3b8;
+      font-weight: 500;
+    }
+    .script-view { display: none; animation: fadeIn 0.5s ease-out; }
+    .script-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      padding: 2rem;
+      background: rgba(30, 41, 59, 0.8);
+      backdrop-filter: blur(16px);
+      border-radius: 16px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+    .script-title { 
+      font-size: 2rem; 
+      font-weight: 700;
+      color: #f1f5f9; 
+      line-height: 1.2;
+    }
+    .back-btn, .variables-btn {
+      background: linear-gradient(45deg, #3b82f6 0%, #8b5cf6 100%);
+      border: none;
+      color: white;
+      padding: 12px 24px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 20px rgba(59, 130, 246, 0.25);
+      margin-left: 10px;
+      letter-spacing: 0.025em;
+    }
+    .back-btn:hover, .variables-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(59, 130, 246, 0.35);
+    }
+    .button-group { display: flex; align-items: center; }
+    .script-content {
+      background: rgba(30, 41, 59, 0.8);
+      backdrop-filter: blur(16px);
+      border-radius: 16px;
+      padding: 2.5rem;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+    .variables-panel {
+      background: rgba(30, 41, 59, 0.8);
+      backdrop-filter: blur(16px);
+      border-radius: 16px;
+      padding: 2.5rem;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      margin-bottom: 2rem;
+      display: none;
+    }
+    .variables-panel h3 {
+      color: #f1f5f9;
+      margin-bottom: 1.5rem;
+      font-size: 1.5rem;
+      font-weight: 600;
+    }
+    .variable-item {
+      display: flex;
+      align-items: center;
+      margin-bottom: 1.2rem;
+      gap: 1rem;
+    }
+    .variable-label {
+      color: #60a5fa;
+      font-weight: 600;
+      min-width: 150px;
+      font-size: 0.95rem;
+    }
+    .variable-input {
+      flex: 1;
+      padding: 12px 16px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.6);
+      color: #f1f5f9;
+      font-size: 0.95rem;
+      transition: all 0.3s ease;
+      font-family: inherit;
+    }
+    .variable-input:focus {
+      outline: none;
+      border-color: #60a5fa;
+      box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.15);
+      background: rgba(15, 23, 42, 0.8);
+    }
+    .variable-input::placeholder {
+      color: #64748b;
+    }
+    .clear-btn {
+      background: linear-gradient(45deg, #ef4444 0%, #f97316 100%);
+      border: none;
+      color: white;
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+    .clear-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+    }
+    .script-step {
+      margin-bottom: 2rem;
+      padding: 2rem;
+      background: rgba(15, 23, 42, 0.4);
+      border-radius: 16px;
+      border-left: 4px solid #60a5fa;
+      animation: slideInLeft 0.5s ease-out;
+      border: 1px solid rgba(148, 163, 184, 0.1);
+    }
+    .step-number {
+      display: inline-block;
+      background: linear-gradient(45deg, #3b82f6 0%, #8b5cf6 100%);
+      color: white;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      text-align: center;
+      line-height: 32px;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      font-size: 0.9rem;
+    }
+    .script-text { 
+      font-size: 1.05rem; 
+      line-height: 1.7; 
+      margin-bottom: 1rem; 
+      color: #e2e8f0; 
+      font-weight: 400;
+    }
+    .contingencies { margin-top: 1.5rem; }
+    .contingency {
+      background: rgba(15, 23, 42, 0.4);
+      border-radius: 12px;
+      padding: 1.2rem;
+      margin-bottom: 0.8rem;
+      border-left: 3px solid #a78bfa;
+      border: 1px solid rgba(167, 139, 250, 0.2);
+    }
+    .contingency-label { 
+      font-weight: 600; 
+      color: #c4b5fd; 
+      margin-bottom: 0.5rem; 
+      cursor: pointer; 
+      font-size: 0.95rem;
+    }
+    .contingency-response { 
+      color: #cbd5e1; 
+      font-style: italic; 
+      display: none; 
+      line-height: 1.6;
+      font-size: 0.9rem;
+    }
+    .contingency.expanded .contingency-response { display: block; }
+    .toggle-btn {
+      background: none;
+      border: none;
+      color: #a78bfa;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: 1rem;
+      text-align: left;
+      padding: 0;
+    }
+    .toggle-btn:hover { 
+      text-decoration: underline; 
+      color: #c4b5fd;
+    }
+    .contingencies.collapsed .contingency { display: none; }
+    .variable-highlight {
+      background: linear-gradient(45deg, #3b82f6 0%, #8b5cf6 100%);
+      color: white;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.9em;
+    }
+    .no-variables-message {
+      text-align: center;
+      color: #64748b;
+      font-style: italic;
+      padding: 2rem;
+      font-size: 0.95rem;
+    }
+    @keyframes fadeInDown {
+      from { opacity: 0; transform: translateY(-30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes slideInLeft {
+      from { opacity: 0; transform: translateX(-30px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @media (max-width: 768px) {
+      .container { padding: 16px; }
+      .header h1 { font-size: 2.5rem; }
+      .script-header { 
+        flex-direction: column; 
+        gap: 1rem; 
+        text-align: center; 
+        padding: 1.5rem;
+      }
+      .scripts-grid { grid-template-columns: 1fr; }
+      .variable-item { 
+        flex-direction: column; 
+        align-items: stretch; 
+        gap: 0.5rem;
+      }
+      .variable-label { min-width: auto; }
+      .button-group { flex-direction: column; gap: 10px; }
+      .script-content, .variables-panel { padding: 1.5rem; }
+      .script-step { padding: 1.5rem; }
+    }
+    /* Improved scrollbar styling */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { 
+      background: rgba(15, 23, 42, 0.5); 
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(45deg, #3b82f6 0%, #8b5cf6 100%);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: linear-gradient(45deg, #2563eb 0%, #7c3aed 100%);
+    }
+    
+    /* Additional readability improvements */
+    .script-text strong {
+      color: #f1f5f9;
+      font-weight: 600;
+    }
+    
+    .script-text em {
+      color: #cbd5e1;
+      font-style: italic;
+    }
+    
+    /* Focus indicators for accessibility */
+    button:focus-visible {
+      outline: 2px solid #60a5fa;
+      outline-offset: 2px;
+    }
+    
+    /* Better link styling if any */
+    a {
+      color: #60a5fa;
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+    
+    a:hover {
+      color: #93c5fd;
+      text-decoration: underline;
+    }
+</style>
+</head>
+<body>
+  <div class="container">
+    <div id="homepage">
+      <div class="header">
+        <h1>📞 Phone Call Scripts</h1>
+        <p>Phone call scripts with intelligent contingency handling and custom variables</p>
+      </div>
+      <div class="scripts-grid" id="scriptsGrid"></div>
+    </div>
+    <div id="scriptView" class="script-view">
+      <div class="script-header">
+        <h2 class="script-title" id="scriptTitle"></h2>
+        <div class="button-group">
+          <button class="variables-btn" onclick="toggleVariablesPanel()">⚙️ Variables</button>
+          <button class="back-btn" onclick="showHomepage()">← Back to Scripts</button>
+        </div>
+      </div>
+      <div class="variables-panel" id="variablesPanel">
+        <h3>📝 Custom Variables</h3>
+        <div id="variablesContainer"></div>
+      </div>
+      <div class="script-content" id="scriptContent"></div>
+    </div>
+  </div>
+  <script>
+    // Store variables per script
+    let scriptVariables = {};
+    let currentScriptVariables = [];
+    let currentScript = null; // Track the currently displayed script
+    let variablesPanelVisible = false;
+
+const scripts = [
+  {
+    id: 1,
+    title: "Script With Contingencies In the Middle",
+    description: "A phone call script template with contingencies in the middle of the script",
+    category: "Category 1",
+    steps: [
+      {
+        text: "Hi [Name of Call Recipient]. This is the first part of the call script.\n\nContingencies are below",
+        contingencies: {
+          A: {
+            condition: "Contingency 1",
+            response: "Here is my response to contingency 1"
+          },
+          B: {
+            condition: "Contingency 2",
+            response: "Here is my response to contingency 2"
+          }
+        }
+      },
+      {
+        text: "This is the end of script 1.\n\nTake care!"
+      }
+    ]
+  },
+   {
+    id: 2,
+    title: "Script With Contingencies At the End",
+    description: "A phone call script template with contingencies at the end of the script.",
+    category: "Category 2",
+    steps: [
+      {
+        text: "Hi [Name of Call Recipient]. This is the first part of the call script.\n\nContingencies are below",
+        contingencies: {
+          A: {
+            condition: "Contingency 1",
+            response: "Here is my response to contingency 1"
+          }
+        }
+      }
+    ]
+  }
+];
+
+    document.addEventListener('DOMContentLoaded', generateScriptCards);
+
+    function extractVariablesFromScript(script) {
+      const variables = new Set();
+      const variableRegex = /\[([^\]]+)\]/g;
+      
+      script.steps.forEach(step => {
+        let match;
+        while ((match = variableRegex.exec(step.text)) !== null) {
+          variables.add(match[1]);
+        }
+        
+        if (step.contingencies) {
+          Object.values(step.contingencies).forEach(contingency => {
+            variableRegex.lastIndex = 0;
+            while ((match = variableRegex.exec(contingency.condition)) !== null) {
+              variables.add(match[1]);
+            }
+            variableRegex.lastIndex = 0;
+            while ((match = variableRegex.exec(contingency.response)) !== null) {
+              variables.add(match[1]);
+            }
+          });
+        }
+      });
+      
+      return Array.from(variables).sort();
+    }
+
+    function replaceVariablesInText(text) {
+      if (!currentScriptVariables.length) return text;
+      
+      let replacedText = text;
+      currentScriptVariables.forEach(variable => {
+        const value = scriptVariables[variable] || `[${variable}]`;
+        const regex = new RegExp(`\\[${variable.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\]`, 'g');
+        
+        if (scriptVariables[variable]) {
+          replacedText = replacedText.replace(regex, `<span class="variable-highlight">${value}</span>`);
+        } else {
+          replacedText = replacedText.replace(regex, `<strong>[${variable}]</strong>`);
+        }
+      });
+      
+      return replacedText;
+    }
+
+    function generateScriptCards() {
+      const grid = document.getElementById('scriptsGrid');
+      grid.innerHTML = '';
+      scripts.forEach((script, index) => {
+        const variableCount = extractVariablesFromScript(script).length;
+        const card = document.createElement('div');
+        card.className = 'script-card';
+        card.style.animation = `fadeInUp 0.6s ease-out ${index * 0.1}s forwards`;
+        card.onclick = () => showScript(script.id);
+        card.innerHTML = `
+          <h3>${script.title}</h3>
+          <p>${script.description}</p>
+          <div class="script-meta">
+            <span>${script.category}</span>
+            <span>${script.steps.length} steps • ${variableCount} variables</span>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function showScript(scriptId) {
+      const script = scripts.find(s => s.id === scriptId);
+      if (!script) return;
+      
+      currentScript = script; // Store the current script
+      currentScriptVariables = extractVariablesFromScript(script);
+      
+      document.getElementById('homepage').style.display = 'none';
+      document.getElementById('scriptView').style.display = 'block';
+      document.getElementById('scriptTitle').textContent = script.title;
+      
+      setupVariablesPanel();
+      renderScriptContent(script);
+      
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setupVariablesPanel() {
+      const container = document.getElementById('variablesContainer');
+      
+      if (currentScriptVariables.length === 0) {
+        container.innerHTML = '<div class="no-variables-message">No variables found in this script.</div>';
+        return;
+      }
+      
+      container.innerHTML = '';
+      
+      currentScriptVariables.forEach(variable => {
+        const variableDiv = document.createElement('div');
+        variableDiv.className = 'variable-item';
+        variableDiv.innerHTML = `
+          <div class="variable-label">[${variable}]</div>
+          <input 
+            type="text" 
+            class="variable-input" 
+            placeholder="Enter value for ${variable}"
+            value="${scriptVariables[variable] || ''}"
+            onchange="updateVariable('${variable}', this.value)"
+            oninput="updateVariable('${variable}', this.value)"
+          />
+          <button class="clear-btn" onclick="clearVariable('${variable}')">Clear</button>
+        `;
+        container.appendChild(variableDiv);
+      });
+    }
+
+    function updateVariable(variable, value) {
+      scriptVariables[variable] = value;
+      // Re-render the current script content with updated variables
+      if (currentScript) {
+        renderScriptContent(currentScript);
+      }
+    }
+
+    function clearVariable(variable) {
+      delete scriptVariables[variable];
+      // Update the input field
+      const input = document.querySelector(`input[onchange*="${variable}"]`);
+      if (input) input.value = '';
+      // Re-render the current script content
+      if (currentScript) {
+        renderScriptContent(currentScript);
+      }
+    }
+
+    function renderScriptContent(script) {
+      const content = document.getElementById('scriptContent');
+      content.innerHTML = '';
+      
+      if (!script.steps || script.steps.length === 0) {
+        content.innerHTML = '<p>No steps found for this script.</p>';
+        return;
+      }
+      
+      script.steps.forEach((step, index) => {
+        const stepDiv = document.createElement('div');
+        stepDiv.className = 'script-step';
+        stepDiv.style.animation = `slideInLeft 0.5s ease-out ${index * 0.1}s forwards`;
+        
+        let contingenciesHTML = '';
+        if (step.contingencies) {
+          contingenciesHTML = `
+            <div class="contingencies" id="contingencySection${index}">
+              <button class="toggle-btn" onclick="toggleContingenciesSection(${index})">▼ Show/Hide All Contingencies</button>
+          `;
+          Object.entries(step.contingencies).forEach(([key, contingency], cIdx) => {
+            contingenciesHTML += `
+              <div class="contingency" id="contingency-${index}-${cIdx}">
+                <div class="contingency-label" onclick="toggleContingency(${index}, ${cIdx})">${key}: ${replaceVariablesInText(contingency.condition)}</div>
+                <div class="contingency-response">${replaceVariablesInText(contingency.response)}</div>
+              </div>
+            `;
+          });
+          contingenciesHTML += '</div>';
+        }
+        
+        stepDiv.innerHTML = `
+          <div class="step-number">${index + 1}</div>
+          <div class="script-text">${replaceVariablesInText(step.text).replace(/\n/g, '<br>')}</div>
+          ${contingenciesHTML}
+        `;
+        content.appendChild(stepDiv);
+      });
+    }
+
+    function toggleVariablesPanel() {
+      const panel = document.getElementById('variablesPanel');
+      variablesPanelVisible = !variablesPanelVisible;
+      panel.style.display = variablesPanelVisible ? 'block' : 'none';
+    }
+
+    function showHomepage() {
+      document.getElementById('scriptView').style.display = 'none';
+      document.getElementById('homepage').style.display = 'block';
+      document.getElementById('variablesPanel').style.display = 'none';
+      variablesPanelVisible = false;
+      currentScript = null; // Clear the current script reference
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleContingenciesSection(stepIndex) {
+      const section = document.getElementById(`contingencySection${stepIndex}`);
+      section.classList.toggle('collapsed');
+    }
+
+    function toggleContingency(stepIndex, contingencyIndex) {
+      const item = document.getElementById(`contingency-${stepIndex}-${contingencyIndex}`);
+      item.classList.toggle('expanded');
+    }
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') showHomepage();
+    });
+  </script>
+</body>
+</html>
